@@ -2,3 +2,7 @@ selenium
 webdriver-manager
 sqlalchemy
 python-dotenv
+openai>=1.0.0
+fastapi
+uvicorn[standard]
+requests

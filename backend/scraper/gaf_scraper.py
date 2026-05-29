@@ -3,7 +3,7 @@ import re
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait, Select
+from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import NoSuchElementException, TimeoutException
 from webdriver_manager.chrome import ChromeDriverManager
@@ -156,15 +156,15 @@ def _get_cards(driver) -> list:
     return driver.find_elements(By.CSS_SELECTOR, "article.certification-card")
 
 
-def _get_next_page_btn(driver, current_page: int):
-    """Return the button for the next page, or None if on the last page."""
+def _get_next_page_btn(driver):
+    """Return the 'Next Page' chevron button if enabled, else None."""
     try:
-        return driver.find_element(
-            By.CSS_SELECTOR,
-            f"button.pagination__page[value='{current_page + 1}']"
-        )
+        btn = driver.find_element(By.CSS_SELECTOR, "button.pagination__next")
+        if btn.get_attribute("disabled") is None:
+            return btn
     except NoSuchElementException:
-        return None
+        pass
+    return None
 
 
 def scrape_contractors(headless: bool = False) -> list[dict]:
@@ -196,12 +196,11 @@ def scrape_contractors(headless: bool = False) -> list[dict]:
 
             print(f"Scraped {len(contractors)} contractors so far (page {current_page})...")
 
-            next_btn = _get_next_page_btn(driver, current_page)
+            next_btn = _get_next_page_btn(driver)
             if next_btn is None:
                 break
 
-            driver.execute_script("arguments[0].scrollIntoView(true);", next_btn)
-            next_btn.click()
+            driver.execute_script("arguments[0].click();", next_btn)
             current_page += 1
 
             # Wait for new cards to load
